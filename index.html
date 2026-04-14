@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Dompet Keluarga</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#faf8f5;--surface:#fff;--surface2:#f4f1ec;--border:#e8e3d8;--border2:#d4cec0;
+  --text:#1a1714;--text2:#6b6458;--text3:#9e9589;
+  --accent:#c8571b;--accent-bg:#fdf0e8;
+  --green:#2d7a4f;--green-bg:#eaf5ee;--red:#b83232;--red-bg:#fceaea;
+  --blue:#1e5fa8;--blue-bg:#e8f0fb;--gold:#b07b1a;--gold-bg:#fdf5e0;
+  --teal:#1a7a72;--teal-bg:#e5f5f3;--purple:#6b3fa0;--purple-bg:#f2ecfa;
+  --shadow:0 2px 12px rgba(26,23,20,.06);--shadow2:0 4px 24px rgba(26,23,20,.1);
+  --r:12px;--r2:8px;--sidebar:220px;--bnav:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.logo{padding:22px 18px 16px;border-bottom:1px solid var(--border);}
+.logo .n{font-family:'DM Serif Display',serif;font-size:18px;}
+.logo .s{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-top:1px;}
+.sb-nav{padding:10px 8px;flex:1;}
+.sec-lbl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);padding:8px 10px 3px;}
+.nb{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r2);cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;border:none;background:none;width:100%;text-align:left;transition:all .12s;}
+.nb:hover{background:var(--surface2);color:var(--text);}
+.nb.active{background:var(--accent-bg);color:var(--accent);}
+.nb .ic{font-size:15px;width:18px;text-align:center;}
+.sb-foot{padding:14px 18px;border-top:1px solid var(--border);}
+
+/* BOTTOM NAV */
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;height:var(--bnav);background:var(--surface);border-top:1px solid var(--border);z-index:200;overflow-x:auto;}
+.bnav{display:none;align-items:stretch;}
+.bni{flex:1;min-width:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;border:none;background:none;color:var(--text3);font-size:10px;font-weight:600;padding:6px 4px;transition:color .12s;}
+.bni.active{color:var(--accent);}
+.bni .bi{font-size:20px;line-height:1;}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);min-height:100vh;padding:28px 28px 48px;}
+.page{display:none;}
+.page.active{display:block;}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px;}
+.pt{font-family:'DM Serif Display',serif;font-size:26px;line-height:1.2;}
+.ps{font-size:12px;color:var(--text3);margin-top:2px;}
+
+/* STAT GRID */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:20px;}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);}
+.sl{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);margin-bottom:4px;}
+.sv{font-size:20px;font-weight:700;color:var(--text);}
+.ss{font-size:11px;color:var(--text3);margin-top:3px;}
+.s-g .sv{color:var(--green);}.s-r .sv{color:var(--red);}.s-a .sv{color:var(--accent);}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 22px;box-shadow:var(--shadow);margin-bottom:18px;}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+.ct{font-size:14px;font-weight:600;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+/* TABLE */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;min-width:400px;}
+th{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:7px 10px;text-align:left;border-bottom:1px solid var(--border);}
+td{padding:10px 10px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--surface2);}
+
+/* BADGE */
+.b{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;}
+.b-g{background:var(--green-bg);color:var(--green);}
+.b-r{background:var(--red-bg);color:var(--red);}
+.b-b{background:var(--blue-bg);color:var(--blue);}
+.b-gold{background:var(--gold-bg);color:var(--gold);}
+.b-t{background:var(--teal-bg);color:var(--teal);}
+.b-p{background:var(--purple-bg);color:var(--purple);}
+.b-gray{background:var(--surface2);color:var(--text2);}
+.b-acc{background:var(--accent-bg);color:var(--accent);}
+.b-sf{background:#e8f5e0;color:#2d6b20;}
+
+/* FORM */
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px;}
+.fl{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text3);margin-bottom:4px;display:block;}
+.fi,.fs{padding:9px 12px;border:1px solid var(--border);border-radius:var(--r2);font-family:inherit;font-size:13px;color:var(--text);background:var(--surface);outline:none;transition:border-color .12s;width:100%;}
+.fi:focus,.fs:focus{border-color:var(--accent);}
+
+/* CATEGORY SELECTOR */
+.cat-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.cat-chip{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text2);transition:all .12s;}
+.cat-chip:hover{border-color:var(--accent);color:var(--accent);}
+.cat-chip.selected{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);}
+.cat-chip.sf-chip{border-color:#a0c878;background:#f0fae8;color:#2d6b20;}
+.cat-chip.sf-chip.selected{background:#2d6b20;color:#fff;border-color:#2d6b20;}
+.cat-custom-wrap{display:flex;gap:6px;margin-top:4px;}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:var(--r2);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .12s;display:inline-flex;align-items:center;gap:6px;}
+.btn-p{background:var(--accent);color:#fff;}.btn-p:hover{background:#a84516;}
+.btn-g{background:transparent;border:1px solid var(--border);color:var(--text2);}.btn-g:hover{background:var(--surface2);}
+.btn-sm{padding:5px 11px;font-size:12px;}
+.del{background:none;border:none;color:var(--text3);cursor:pointer;padding:3px 6px;border-radius:4px;font-size:13px;transition:all .12s;}
+.del:hover{background:var(--red-bg);color:var(--red);}
+
+/* PROGRESS */
+.pb{height:7px;background:var(--surface2);border-radius:99px;overflow:hidden;}
+.pf{height:100%;border-radius:99px;transition:width .5s;}
+.pg{background:var(--green);}.pr{background:var(--red);}.pb2{background:var(--blue);}.pa{background:var(--accent);}
+
+/* AMOUNTS */
+.ai{color:var(--green);font-weight:600;}.ao{color:var(--red);font-weight:600;}.at{color:var(--blue);font-weight:600;}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(26,23,20,.5);z-index:1000;align-items:center;justify-content:center;padding:16px;}
+.mo.open{display:flex;}
+.md{background:var(--surface);border-radius:var(--r);padding:24px;width:100%;max-width:540px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow2);}
+.mdh{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.mdt{font-family:'DM Serif Display',serif;font-size:20px;}
+.mdc{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3);padding:4px;line-height:1;}
+.mdc:hover{color:var(--text);}
+
+/* ALERT */
+.alert{background:var(--red-bg);border:1px solid #f0c0c0;border-radius:var(--r2);padding:10px 16px;margin-bottom:14px;font-size:13px;color:var(--red);display:flex;align-items:flex-start;gap:8px;}
+.alert.warn{background:var(--gold-bg);border-color:#ead090;color:var(--gold);}
+
+/* SF CARDS */
+.sf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;}
+.sfc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);}
+
+/* CHART */
+.cw{position:relative;height:200px;margin-top:8px;}
+.cw-lg{position:relative;height:260px;margin-top:8px;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px;}
+
+/* EMPTY */
+.empty{text-align:center;padding:36px 20px;color:var(--text3);}
+.empty .ei{font-size:32px;margin-bottom:8px;}
+
+/* MOBILE */
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .main{margin-left:0;padding:16px 14px calc(var(--bnav) + 20px);}
+  .bnav{display:flex;}
+  .pt{font-size:22px;}
+  .grid2{grid-template-columns:1fr;}
+  .sg{grid-template-columns:repeat(2,1fr);}
+}
+@media(min-width:769px){.bnav{display:none !important;}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo"><div class="n">Dompet Keluarga</div><div class="s">Financial Tracker</div></div>
+  <nav class="sb-nav" id="sbNav"></nav>
+  <div class="sb-foot">
+    <label class="fl">Periode</label>
+    <select class="fi" id="periodSel" onchange="setPeriod(this.value)" style="font-size:12px"></select>
+  </div>
+</aside>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav" id="bnNav"></nav>
+
+<main class="main">
+
+<!-- DASHBOARD -->
+<div id="pg-dashboard" class="page active">
+  <div class="ph">
+    <div><div class="pt">Dashboard</div><div class="ps" id="dashSub"></div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-g btn-sm" onclick="importJSON()">⬆ Import</button>
+      <button class="btn btn-g btn-sm" onclick="exportJSON()">⬇ Export</button>
+      <button class="btn btn-g btn-sm" onclick="resetData()" style="color:var(--red)">🗑 Reset</button>
+    </div>
+  </div>
+  <div id="dashAlerts"></div>
+  <div class="sg" id="dashStats"></div>
+  <div class="grid2">
+    <div class="card"><div class="ch"><div><div class="ct">Cashflow 6 Bulan</div></div></div><div class="cw"><canvas id="chartCF"></canvas></div></div>
+    <div class="card"><div class="ch"><div class="ct">Budget Overview</div></div><div id="dashBdg"></div></div>
+  </div>
+  <div class="grid2" style="margin-top:0">
+    <div class="card"><div class="ch"><div class="ct">Sinking Fund</div></div><div id="dashSF"></div></div>
+    <div class="card"><div class="ch"><div class="ct">Transaksi Terbaru</div></div><div class="tw"><table><thead><tr><th>Tgl</th><th>Keterangan</th><th>Kategori</th><th>Jumlah</th></tr></thead><tbody id="dashTx"></tbody></table></div></div>
+  </div>
+</div>
+
+<!-- CASHFLOW -->
+<div id="pg-cashflow" class="page">
+  <div class="ph">
+    <div><div class="pt">Cashflow</div><div class="ps">Semua transaksi masuk & keluar</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-g btn-sm" onclick="openImportCSV()">⬆ Import CSV</button>
+      <button class="btn btn-p btn-sm" onclick="openMod('mCF')">+ Tambah</button>
+    </div>
+  </div>
+  <div class="sg" id="cfStats"></div>
+  <div class="card">
+    <div class="ch">
+      <div class="ct">Semua Transaksi</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <select class="fi" style="width:auto;font-size:12px" id="cfFT" onchange="renderCF()"><option value="">Semua Flow</option><option value="in">Masuk</option><option value="out">Keluar</option></select>
+        <select class="fi" style="width:auto;font-size:12px" id="cfFC" onchange="renderCF()"><option value="">Semua Kategori</option></select>
+      </div>
+    </div>
+    <div class="tw"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Flow</th><th>Jumlah</th><th></th></tr></thead><tbody id="cfBody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- BUDGET -->
+<div id="pg-budget" class="page">
+  <div class="ph">
+    <div><div class="pt">Budget Planning</div><div class="ps">Rencana vs realisasi — actual otomatis dari cashflow</div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-g btn-sm" onclick="openImportCSV('budget')">⬆ Import CSV</button>
+      <button class="btn btn-p btn-sm" onclick="openMod('mBdg')">+ Tambah Kategori</button>
+    </div>
+  </div>
+  <div class="sg" id="bdgStats"></div>
+  <div class="card"><div class="ch"><div class="ct">Spending Chart</div></div><div class="cw-lg"><canvas id="chartBdg"></canvas></div></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Kategori</th><th>Budget</th><th>Actual (dari cashflow)</th><th>Selisih</th><th>Progress</th><th></th></tr></thead><tbody id="bdgBody"></tbody></table></div></div>
+</div>
+
+<!-- SINKING FUND -->
+<div id="pg-sinking" class="page">
+  <div class="ph">
+    <div><div class="pt">Sinking Fund</div><div class="ps">Progress otomatis dari transaksi cashflow</div></div>
+    <button class="btn btn-p btn-sm" onclick="openMod('mSF')">+ Tambah Fund</button>
+  </div>
+  <div class="sg" id="sfStats"></div>
+  <div class="alert warn" style="font-size:12px">💡 Tip: Kalau kamu input transaksi di Cashflow dengan kategori = nama sinking fund, progress otomatis naik!</div>
+  <div class="sf-grid" id="sfCards"></div>
+</div>
+
+<!-- BABY -->
+<div id="pg-baby" class="page">
+  <div class="ph"><div><div class="pt">Baby Planning 🍼</div><div class="ps">Estimasi & tracking biaya si kecil</div></div><button class="btn btn-p btn-sm" onclick="openMod('mBaby')">+ Tambah</button></div>
+  <div class="sg" id="babyStats"></div>
+  <div class="card"><div class="ch"><div class="ct">Breakdown per Kategori</div></div><div class="cw"><canvas id="chartBaby"></canvas></div></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Kategori</th><th>Item</th><th>Estimasi</th><th>Actual</th><th>Selisih</th><th></th></tr></thead><tbody id="babyBody"></tbody></table></div></div>
+</div>
+
+<!-- INSURANCE -->
+<div id="pg-insurance" class="page">
+  <div class="ph"><div><div class="pt">Asuransi</div><div class="ps">Pantau polis & jatuh tempo</div></div><button class="btn btn-p btn-sm" onclick="openMod('mIns')">+ Tambah</button></div>
+  <div class="sg" id="insStats"></div>
+  <div id="insAlerts"></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Nama Polis</th><th>Jenis</th><th>Provider</th><th>Premi/Bln</th><th>Coverage</th><th>Jatuh Tempo</th><th></th></tr></thead><tbody id="insBody"></tbody></table></div></div>
+</div>
+
+<!-- TAX -->
+<div id="pg-tax" class="page">
+  <div class="ph"><div><div class="pt">Pajak</div><div class="ps">PPh, pajak kendaraan & lainnya</div></div><button class="btn btn-p btn-sm" onclick="openMod('mTax')">+ Tambah</button></div>
+  <div class="sg" id="taxStats"></div>
+  <div id="taxAlerts"></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Jenis</th><th>Keterangan</th><th>Jumlah</th><th>Jatuh Tempo</th><th>Status</th><th></th></tr></thead><tbody id="taxBody"></tbody></table></div></div>
+</div>
+
+<!-- WISHLIST -->
+<div id="pg-wishlist" class="page">
+  <div class="ph"><div><div class="pt">Wishlist</div><div class="ps">Kontrol impuls — aturan 30 hari</div></div><button class="btn btn-p btn-sm" onclick="openMod('mWish')">+ Tambah</button></div>
+  <div class="sg" id="wishStats"></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Nama Barang</th><th>Harga</th><th>Prioritas</th><th>30 Hari?</th><th>Keputusan</th><th></th></tr></thead><tbody id="wishBody"></tbody></table></div></div>
+</div>
+
+</main>
+
+<!-- ══ MODALS ══ -->
+
+<!-- CASHFLOW MODAL -->
+<div class="mo" id="mCF">
+<div class="md">
+  <div class="mdh"><div class="mdt">Tambah Transaksi</div><button class="mdc" onclick="closeMod('mCF')">✕</button></div>
+  <div class="fg" style="grid-template-columns:1fr 1fr">
+    <div><label class="fl">Tanggal</label><input type="date" class="fi" id="cf_dt"></div>
+    <div><label class="fl">Flow</label>
+      <select class="fs" id="cf_fl">
+        <option value="in">💚 Masuk (In)</option>
+        <option value="out">❤️ Keluar (Out)</option>
+      </select>
+    </div>
+  </div>
+  <div style="margin-bottom:10px"><label class="fl">Keterangan</label><input type="text" class="fi" id="cf_ds" placeholder="Gaji, Belanja, dll"></div>
+  <div style="margin-bottom:6px"><label class="fl">Kategori</label><div style="font-size:11px;color:var(--text3);margin-bottom:6px">Pilih kategori atau ketik sendiri. Kategori bergaris hijau = Sinking Fund 🌿</div>
+    <div class="cat-grid" id="cfCatChips"></div>
+    <div class="cat-custom-wrap">
+      <input type="text" class="fi" id="cf_cat_custom" placeholder="+ Ketik kategori lain..." style="flex:1">
+    </div>
+    <input type="hidden" id="cf_cat_val">
+  </div>
+  <div style="margin-bottom:16px;margin-top:10px"><label class="fl">Jumlah (Rp)</label><input type="number" class="fi" id="cf_amt" placeholder="0"></div>
+  <button class="btn btn-p" style="width:100%" onclick="saveCF()">Simpan Transaksi</button>
+</div></div>
+
+<!-- BUDGET MODAL -->
+<div class="mo" id="mBdg">
+<div class="md">
+  <div class="mdh"><div class="mdt">Tambah Budget</div><button class="mdc" onclick="closeMod('mBdg')">✕</button></div>
+  <div style="margin-bottom:6px"><label class="fl">Kategori</label>
+    <div class="cat-grid" id="bdgCatChips"></div>
+    <div class="cat-custom-wrap">
+      <input type="text" class="fi" id="bdg_cat_custom" placeholder="+ Ketik kategori lain...">
+    </div>
+    <input type="hidden" id="bdg_cat_val">
+  </div>
+  <div style="margin-bottom:16px;margin-top:10px"><label class="fl">Budget (Rp)</label><input type="number" class="fi" id="bd_b" placeholder="0"></div>
+  <p style="font-size:11px;color:var(--text3);margin-bottom:16px">ℹ️ Actual akan otomatis dihitung dari transaksi cashflow dengan kategori yang sama.</p>
+  <button class="btn btn-p" style="width:100%" onclick="saveBdg()">Simpan</button>
+</div></div>
+
+<!-- SINKING FUND MODAL -->
+<div class="mo" id="mSF">
+<div class="md">
+  <div class="mdh"><div class="mdt">Tambah Sinking Fund</div><button class="mdc" onclick="closeMod('mSF')">✕</button></div>
+  <div class="fg"><div><label class="fl">Nama Fund</label><input type="text" class="fi" id="sf_n" placeholder="Biaya Persalinan..."></div>
+  <div><label class="fl">Target (Rp)</label><input type="number" class="fi" id="sf_tg" placeholder="0"></div></div>
+  <div class="fg"><div><label class="fl">Sudah Terkumpul (Rp)</label><input type="number" class="fi" id="sf_cur" placeholder="0"></div>
+  <div><label class="fl">Nabung/Bulan (Rp)</label><input type="number" class="fi" id="sf_mo" placeholder="0"></div></div>
+  <div style="margin-bottom:6px"><label class="fl">Deadline</label><input type="date" class="fi" id="sf_dl"></div>
+  <p style="font-size:11px;color:var(--text3);margin:8px 0 16px">💡 Setelah dibuat, pakai nama fund ini sebagai kategori di Cashflow — progress otomatis terupdate!</p>
+  <button class="btn btn-p" style="width:100%" onclick="saveSF()">Simpan</button>
+</div></div>
+
+<!-- BABY MODAL -->
+<div class="mo" id="mBaby">
+<div class="md">
+  <div class="mdh"><div class="mdt">Tambah Item Baby</div><button class="mdc" onclick="closeMod('mBaby')">✕</button></div>
+  <div class="fg"><div><label class="fl">Kategori</label><select class="fs" id="by_c"><option>Checkup & USG</option><option>Vitamin & Obat</option><option>Persalinan</option><option>Perlengkapan Bayi</option><option>ASI / Susu Formula</option><option>Vaksin</option><option>Lainnya</option></select></div>
+  <div><label class="fl">Nama Item</label><input type="text" class="fi" id="by_n" placeholder="USG 4D, Stroller..."></div></div>
+  <div class="fg"><div><label class="fl">Estimasi (Rp)</label><input type="number" class="fi" id="by_e" placeholder="0"></div>
+  <div><label class="fl">Actual (Rp)</label><input type="number" class="fi" id="by_a" placeholder="0"></div></div>
+  <button class="btn btn-p" style="width:100%;margin-top:4px" onclick="saveBaby()">Simpan</button>
+</div></div>
+
+<!-- INSURANCE MODAL -->
+<div class="mo" id="mIns">
+<div class="md">
+  <div class="mdh"><div class="mdt">Tambah Asuransi</div><button class="mdc" onclick="closeMod('mIns')">✕</button></div>
+  <div class="fg"><div><label class="fl">Nama Polis</label><input type="text" class="fi" id="in_n" placeholder="BPJS Kesehatan..."></div>
+  <div><label class="fl">Jenis</label><select class="fs" id="in_t"><option>Kesehatan</option><option>Jiwa</option><option>Kendaraan</option><option>Properti</option><option>Pendidikan</option><option>Lainnya</option></select></div></div>
+  <div class="fg"><div><label class="fl">Provider</label><input type="text" class="fi" id="in_pv" placeholder="Prudential, BPJS..."></div>
+  <div><label class="fl">Premi/Bulan (Rp)</label><input type="number" class="fi" id="in_pr" placeholder="0"></div></div>
+  <div class="fg"><div><label class="fl">Coverage</label><input type="text" class="fi" id="in_cv" placeholder="Rawat inap, UP 500jt..."></div>
+  <div><label class="fl">Jatuh Tempo</label><input type="date" class="fi" id="in_due"></div></div>
+  <button class="btn btn-p" style="width:100%;margin-top:4px" onclick="saveIns()">Simpan</button>
+</div></div>
+
+<!-- TAX MODAL -->
+<div class="mo" id="mTax">
+<div class="md">
+  <div class="mdh"><div class="mdt">Tambah Pajak</div><button class="mdc" onclick="closeMod('mTax')">✕</button></div>
+  <div class="fg"><div><label class="fl">Jenis Pajak</label><select class="fs" id="tx_t"><option>PPh 21</option><option>PPh Bisnis</option><option>Pajak Kendaraan</option><option>PBB</option><option>PPn</option><option>Lainnya</option></select></div>
+  <div><label class="fl">Keterangan</label><input type="text" class="fi" id="tx_d" placeholder="Motor Nmax, dll"></div></div>
+  <div class="fg"><div><label class="fl">Jumlah (Rp)</label><input type="number" class="fi" id="tx_a" placeholder="0"></div>
+  <div><label class="fl">Jatuh Tempo</label><input type="date" class="fi" id="tx_due"></div></div>
+  <div style="margin-bottom:16px"><label class="fl">Status</label><select class="fs" id="tx_s"><option value="pending">⏳ Belum Bayar</option><option value="paid">✅ Sudah Bayar</option></select></div>
+  <button class="btn btn-p" style="width:100%" onclick="saveTax()">Simpan</button>
+</div></div>
+
+<!-- WISHLIST MODAL -->
+<div class="mo" id="mWish">
+<div class="md">
+  <div class="mdh"><div class="mdt">Tambah Wishlist</div><button class="mdc" onclick="closeMod('mWish')">✕</button></div>
+  <div class="fg"><div><label class="fl">Nama Barang</label><input type="text" class="fi" id="wh_n" placeholder="Stroller Nuna..."></div>
+  <div><label class="fl">Harga (Rp)</label><input type="number" class="fi" id="wh_p" placeholder="0"></div></div>
+  <div class="fg"><div><label class="fl">Prioritas</label><select class="fs" id="wh_pr"><option value="high">🔴 High</option><option value="low">🟡 Low</option></select></div>
+  <div><label class="fl">Tunggu 30 Hari?</label><select class="fs" id="wh_30"><option value="yes">Ya, tunggu dulu</option><option value="no">Tidak perlu</option></select></div></div>
+  <div style="margin-bottom:16px"><label class="fl">Keputusan</label><select class="fs" id="wh_dec"><option value="pending">⏳ Masih Dipertimbangkan</option><option value="buy">✅ Jadi Beli</option><option value="cancel">❌ Batal Beli</option></select></div>
+  <button class="btn btn-p" style="width:100%" onclick="saveWish()">Simpan</button>
+</div></div>
+
+<!-- IMPORT CSV MODAL -->
+<div class="mo" id="mImport">
+<div class="md">
+  <div class="mdh"><div class="mdt">Import CSV — Cashflow</div><button class="mdc" onclick="closeMod('mImport')">✕</button></div>
+  <p style="font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.6">Format kolom: <code style="background:var(--surface2);padding:2px 6px;border-radius:4px;font-size:11px">tanggal,keterangan,flow,kategori,jumlah</code></p>
+  <p style="font-size:12px;color:var(--text3);margin-bottom:12px">Contoh: <code style="background:var(--surface2);padding:2px 6px;border-radius:4px;font-size:11px">2025-01-15,Gaji,in,Gaji,15000000</code></p>
+  <div style="margin-bottom:12px"><label class="fl">Upload File CSV</label><input type="file" accept=".csv" class="fi" id="csvFile" onchange="previewCSV()"></div>
+  <div id="csvPreview" style="font-size:11px;color:var(--text2);margin-bottom:12px;max-height:100px;overflow-y:auto;background:var(--surface2);padding:8px;border-radius:var(--r2)"></div>
+  <button class="btn btn-p" style="width:100%" onclick="doImportCSV()">Import Data</button>
+</div></div>
+
+<input type="file" id="jsonIn" accept=".json" style="display:none" onchange="doImportJSON(event)">
+
+<script>
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let S = JSON.parse(localStorage.getItem('dk3')||'null') || {
+  cashflow:[], budget:[], sinking:[], baby:[], insurance:[], tax:[], wishlist:[]
+};
+let charts = {};
+
+const save = () => localStorage.setItem('dk3', JSON.stringify(S));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+const fmt = n => 'Rp ' + Math.round(n||0).toLocaleString('id-ID');
+const fmtS = n => { n=n||0; if(Math.abs(n)>=1e9) return 'Rp '+(n/1e9).toFixed(1)+'M'; if(Math.abs(n)>=1e6) return 'Rp '+(n/1e6).toFixed(1)+'jt'; return fmt(n); };
+const today = () => new Date().toISOString().slice(0,10);
+const daysUntil = d => d ? Math.ceil((new Date(d)-new Date())/86400000) : null;
+
+// ═══════════════════════════════════════
+// CATEGORIES
+// ═══════════════════════════════════════
+const BASE_CATS = [
+  'Gaji','Bisnis/Freelance','Investasi',
+  'Makanan & Minuman','Belanja Bulanan','Belanja Online',
+  'Transportasi','Bensin','Parkir',
+  'Kesehatan','Obat-obatan',
+  'Tagihan Listrik','Tagihan Air','Tagihan Internet','Tagihan Gas',
+  'Cicilan','Asuransi',
+  'Pendidikan','Kursus',
+  'Hiburan','Makan di Luar','Kafe',
+  'Perawatan Diri','Skincare','Salon',
+  'Baby & Anak','Kebutuhan Rumah',
+  'Tabungan','Lainnya'
+];
+
+function getSFNames() {
+  return S.sinking.map(f => f.name);
+}
+
+function getAllCats() {
+  const sfNames = getSFNames();
+  const custom = [...new Set(S.cashflow.map(t=>t.cat))].filter(c => !BASE_CATS.includes(c) && !sfNames.includes(c));
+  return { base: BASE_CATS, sf: sfNames, custom };
+}
+
+function buildCatChips(containerId, hiddenId, customId, selectedVal='') {
+  const container = document.getElementById(containerId);
+  const {base, sf, custom} = getAllCats();
+  if (!container) return;
+
+  const selectCat = (val) => {
+    document.getElementById(hiddenId).value = val;
+    document.getElementById(customId).value = '';
+    container.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('selected'));
+    const chip = container.querySelector(`[data-cat="${CSS.escape(val)}"]`);
+    if (chip) chip.classList.add('selected');
+  };
+
+  container.innerHTML = '';
+  [...base, ...sf, ...custom].forEach(cat => {
+    const isSF = sf.includes(cat);
+    const chip = document.createElement('div');
+    chip.className = `cat-chip${isSF?' sf-chip':''}${cat===selectedVal?' selected':''}`;
+    chip.dataset.cat = cat;
+    chip.textContent = (isSF ? '🌿 ' : '') + cat;
+    chip.onclick = () => selectCat(cat);
+    container.appendChild(chip);
+  });
+
+  // Custom input listener
+  const customInput = document.getElementById(customId);
+  if (customInput) {
+    customInput.oninput = () => {
+      if (customInput.value.trim()) {
+        document.getElementById(hiddenId).value = customInput.value.trim();
+        container.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('selected'));
+      }
+    };
+  }
+
+  if (selectedVal) selectCat(selectedVal);
+}
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+const PAGES = [
+  {id:'dashboard',ic:'🏠',lbl:'Home',sec:''},
+  {id:'cashflow',ic:'💸',lbl:'Cashflow',sec:'Keuangan'},
+  {id:'budget',ic:'🎯',lbl:'Budget',sec:''},
+  {id:'sinking',ic:'🏺',lbl:'Sinking',sec:''},
+  {id:'baby',ic:'🍼',lbl:'Baby',sec:'Khusus'},
+  {id:'insurance',ic:'🛡️',lbl:'Asuransi',sec:''},
+  {id:'tax',ic:'📋',lbl:'Pajak',sec:''},
+  {id:'wishlist',ic:'✨',lbl:'Wishlist',sec:'Kontrol'},
+];
+
+function buildNav() {
+  const sb = document.getElementById('sbNav');
+  let lastSec = '';
+  sb.innerHTML = PAGES.map(p => {
+    let h = '';
+    if (p.sec && p.sec !== lastSec) { h += `<div class="sec-lbl">${p.sec}</div>`; lastSec = p.sec; }
+    h += `<button class="nb" id="sb-${p.id}" onclick="goTo('${p.id}')"><span class="ic">${p.ic}</span>${p.lbl}</button>`;
+    return h;
+  }).join('');
+
+  const bn = document.getElementById('bnNav');
+  const main5 = ['dashboard','cashflow','budget','sinking','baby'];
+  bn.innerHTML = main5.map(id => {
+    const p = PAGES.find(x=>x.id===id);
+    return `<button class="bni" id="bn-${id}" onclick="goTo('${id}')"><span class="bi">${p.ic}</span>${p.lbl}</button>`;
+  }).join('');
+}
+
+let cur = 'dashboard';
+const renders = { dashboard:renderDash, cashflow:renderCF, budget:renderBdg, sinking:renderSF, baby:renderBaby, insurance:renderIns, tax:renderTax, wishlist:renderWish };
+
+function goTo(page) {
+  cur = page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nb,.bni').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pg-'+page).classList.add('active');
+  ['sb-'+page,'bn-'+page].forEach(id=>{ const el=document.getElementById(id); if(el) el.classList.add('active'); });
+  if (renders[page]) renders[page]();
+}
+
+// ═══════════════════════════════════════
+// PERIOD
+// ═══════════════════════════════════════
+let period = new Date().toISOString().slice(0,7);
+
+function buildPeriodSel() {
+  const sel = document.getElementById('periodSel');
+  const months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  let html = '';
+  for(let y=2024;y<=2027;y++) for(let m=0;m<12;m++) {
+    const val=`${y}-${String(m+1).padStart(2,'0')}`;
+    html+=`<option value="${val}" ${val===period?'selected':''}>${months[m]} ${y}</option>`;
+  }
+  sel.innerHTML = html;
+}
+function setPeriod(v) { period=v; if(renders[cur]) renders[cur](); }
+
+// ═══════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════
+function openMod(id) {
+  document.getElementById(id).classList.add('open');
+  const d = document.getElementById('cf_dt'); if(d&&!d.value) d.value=today();
+  if(id==='mCF') buildCatChips('cfCatChips','cf_cat_val','cf_cat_custom');
+  if(id==='mBdg') buildCatChips('bdgCatChips','bdg_cat_val','bdg_cat_custom');
+}
+function closeMod(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.mo').forEach(m => m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); }));
+
+// ═══════════════════════════════════════
+// CHART HELPER
+// ═══════════════════════════════════════
+const PAL = ['#c8571b','#2d7a4f','#1e5fa8','#b07b1a','#6b3fa0','#1a7a72','#b83232','#3d8b6e','#7a5c2d','#4a7ab8'];
+
+function mkChart(id, type, data, opts={}) {
+  if(charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id); if(!ctx) return;
+  charts[id] = new Chart(ctx, {type, data, options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11},padding:10}},...(opts.plugins||{})},
+    ...opts
+  }});
+}
+
+// ═══════════════════════════════════════
+// REMINDERS
+// ═══════════════════════════════════════
+function getReminders() {
+  const items = [];
+  S.insurance.forEach(i => { const d=daysUntil(i.due); if(d!==null&&d<=30) items.push({type:d<0?'danger':'warn',msg:`Asuransi "${i.name}" ${d>=0?`jatuh tempo ${d} hari lagi`:'sudah lewat jatuh tempo!'}`}); });
+  S.tax.filter(t=>t.status!=='paid').forEach(t => { const d=daysUntil(t.due); if(d!==null&&d<=30) items.push({type:d<0?'danger':'warn',msg:`Pajak "${t.type}" ${d>=0?`jatuh tempo ${d} hari lagi`:'sudah lewat!'} — ${fmt(t.amount)}`}); });
+  S.sinking.forEach(f => { const d=daysUntil(f.deadline); const pct=calcSFProgress(f).pct; if(d!==null&&d<=60&&d>0&&pct<80) items.push({type:'warn',msg:`Sinking Fund "${f.name}" deadline ${d} hari lagi, baru ${pct.toFixed(0)}%`}); });
+  return items;
+}
+function renderAlerts(elId) {
+  const el = document.getElementById(elId); if(!el) return;
+  el.innerHTML = getReminders().map(r=>`<div class="alert ${r.type==='warn'?'warn':''}">${r.type==='warn'?'⚠️':'🚨'} ${r.msg}</div>`).join('');
+}
+
+// ═══════════════════════════════════════
+// SINKING FUND PROGRESS CALC
+// ═══════════════════════════════════════
+function calcSFProgress(fund) {
+  // Auto-calculate from cashflow: all 'out' transactions with cat = fund name
+  const fromCF = S.cashflow.filter(t => t.flow==='out' && t.cat===fund.name).reduce((s,t)=>s+t.amount,0);
+  const total = (fund.current||0) + fromCF;
+  const pct = fund.target > 0 ? Math.min(total/fund.target*100, 100) : 0;
+  return { total, pct, fromCF };
+}
+
+// ═══════════════════════════════════════
+// BUDGET ACTUAL CALC (from cashflow)
+// ═══════════════════════════════════════
+function calcBudgetActual(category) {
+  return S.cashflow.filter(t => t.flow==='out' && t.cat===category).reduce((s,t)=>s+t.amount,0);
+}
+
+// ═══════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════
+function renderDash() {
+  renderAlerts('dashAlerts');
+  const [yr,mo] = period.split('-');
+  const months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  document.getElementById('dashSub').textContent = `${months[parseInt(mo)-1]} ${yr}`;
+
+  const txM = S.cashflow.filter(t=>t.date.startsWith(period));
+  const mIn = txM.filter(t=>t.flow==='in').reduce((s,t)=>s+t.amount,0);
+  const mOut = txM.filter(t=>t.flow==='out').reduce((s,t)=>s+t.amount,0);
+  const allIn = S.cashflow.filter(t=>t.flow==='in').reduce((s,t)=>s+t.amount,0);
+  const allOut = S.cashflow.filter(t=>t.flow==='out').reduce((s,t)=>s+t.amount,0);
+
+  document.getElementById('dashStats').innerHTML = `
+    <div class="sc s-g"><div class="sl">Masuk Bulan Ini</div><div class="sv">${fmtS(mIn)}</div></div>
+    <div class="sc s-r"><div class="sl">Keluar Bulan Ini</div><div class="sv">${fmtS(mOut)}</div></div>
+    <div class="sc ${mIn-mOut>=0?'s-g':'s-r'}"><div class="sl">Net Bulan Ini</div><div class="sv">${fmtS(mIn-mOut)}</div></div>
+    <div class="sc s-a"><div class="sl">Total Transaksi</div><div class="sv">${S.cashflow.length}</div></div>
+  `;
+
+  // Cashflow chart 6 months
+  const lbl=[]; const dIn=[]; const dOut=[];
+  for(let i=5;i>=0;i--) {
+    const d=new Date(); d.setMonth(d.getMonth()-i);
+    const key=d.toISOString().slice(0,7);
+    lbl.push(months[d.getMonth()].slice(0,3));
+    dIn.push(S.cashflow.filter(t=>t.date.startsWith(key)&&t.flow==='in').reduce((s,t)=>s+t.amount,0));
+    dOut.push(S.cashflow.filter(t=>t.date.startsWith(key)&&t.flow==='out').reduce((s,t)=>s+t.amount,0));
+  }
+  mkChart('chartCF','bar',{labels:lbl,datasets:[
+    {label:'Masuk',data:dIn,backgroundColor:'#2d7a4f88',borderColor:'#2d7a4f',borderWidth:1.5,borderRadius:4},
+    {label:'Keluar',data:dOut,backgroundColor:'#b8323288',borderColor:'#b83232',borderWidth:1.5,borderRadius:4}
+  ]},{scales:{y:{ticks:{callback:v=>fmtS(v),font:{size:10}},grid:{color:'#e8e3d820'}},x:{grid:{display:false},ticks:{font:{size:10}}}}});
+
+  // Budget mini
+  const bdgEl = document.getElementById('dashBdg');
+  if(!S.budget.length) { bdgEl.innerHTML='<div class="empty"><div class="ei">🎯</div><p>Belum ada budget</p></div>'; }
+  else bdgEl.innerHTML = S.budget.slice(0,5).map(b => {
+    const actual = calcBudgetActual(b.category);
+    const pct = b.budget>0?Math.min(actual/b.budget*100,100):0;
+    return `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${b.category}</span><span style="color:var(--text2)">${fmtS(actual)} / ${fmtS(b.budget)}</span></div><div class="pb"><div class="pf ${actual>b.budget?'pr':'pg'}" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+
+  // Sinking mini
+  const sfEl = document.getElementById('dashSF');
+  if(!S.sinking.length) { sfEl.innerHTML='<div class="empty"><div class="ei">🏺</div><p>Belum ada sinking fund</p></div>'; }
+  else sfEl.innerHTML = S.sinking.slice(0,4).map(f => {
+    const {pct} = calcSFProgress(f);
+    return `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${f.name}</span><span style="color:var(--text2)">${pct.toFixed(0)}%</span></div><div class="pb"><div class="pf pb2" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+
+  // Recent tx
+  const txEl = document.getElementById('dashTx');
+  const recent = [...S.cashflow].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+  if(!recent.length) txEl.innerHTML=`<tr><td colspan="4"><div class="empty"><div class="ei">💸</div><p>Belum ada transaksi</p></div></td></tr>`;
+  else txEl.innerHTML = recent.map(t=>`<tr><td style="font-size:11px;white-space:nowrap">${t.date}</td><td style="font-weight:500">${t.desc}</td><td><span class="b b-gray" style="font-size:10px">${t.cat}</span></td><td class="${t.flow==='in'?'ai':'ao'}">${t.flow==='in'?'+':'-'}${fmtS(t.amount)}</td></tr>`).join('');
+}
+
+// ═══════════════════════════════════════
+// CASHFLOW
+// ═══════════════════════════════════════
+function saveCF() {
+  const date = document.getElementById('cf_dt').value;
+  const desc = document.getElementById('cf_ds').value.trim();
+  const flow = document.getElementById('cf_fl').value;
+  const amount = parseFloat(document.getElementById('cf_amt').value)||0;
+  const catVal = document.getElementById('cf_cat_val').value;
+  const catCustom = document.getElementById('cf_cat_custom').value.trim();
+  const cat = catVal || catCustom || 'Lainnya';
+
+  if(!date||!desc||!amount) return alert('Lengkapi tanggal, keterangan & jumlah!');
+
+  S.cashflow.push({id:uid(), date, desc, flow, cat, amount});
+  save(); closeMod('mCF'); renderCF();
+  ['cf_ds','cf_amt','cf_cat_custom'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('cf_cat_val').value='';
+}
+
+function delCF(id) { S.cashflow=S.cashflow.filter(t=>t.id!==id); save(); renderCF(); }
+
+function renderCF() {
+  // Refresh cat filter
+  const fc = document.getElementById('cfFC');
+  if(fc) { const cur=fc.value; const cats=[...new Set(S.cashflow.map(t=>t.cat))]; fc.innerHTML='<option value="">Semua Kategori</option>'; cats.forEach(c=>fc.innerHTML+=`<option ${c===cur?'selected':''}>${c}</option>`); }
+
+  const ff = document.getElementById('cfFT')?.value||'';
+  const fcat = document.getElementById('cfFC')?.value||'';
+  let tx = [...S.cashflow].sort((a,b)=>b.date.localeCompare(a.date));
+  if(ff) tx=tx.filter(t=>t.flow===ff);
+  if(fcat) tx=tx.filter(t=>t.cat===fcat);
+
+  const allIn = S.cashflow.filter(t=>t.flow==='in').reduce((s,t)=>s+t.amount,0);
+  const allOut = S.cashflow.filter(t=>t.flow==='out').reduce((s,t)=>s+t.amount,0);
+  document.getElementById('cfStats').innerHTML=`
+    <div class="sc s-g"><div class="sl">Total Masuk</div><div class="sv">${fmtS(allIn)}</div></div>
+    <div class="sc s-r"><div class="sl">Total Keluar</div><div class="sv">${fmtS(allOut)}</div></div>
+    <div class="sc ${allIn-allOut>=0?'s-g':'s-r'}"><div class="sl">Net</div><div class="sv">${fmtS(allIn-allOut)}</div></div>
+    <div class="sc"><div class="sl">Jumlah Transaksi</div><div class="sv">${S.cashflow.length}</div></div>
+  `;
+
+  const sfNames = getSFNames();
+  const body = document.getElementById('cfBody');
+  if(!tx.length) { body.innerHTML=`<tr><td colspan="6"><div class="empty"><div class="ei">💸</div><p>Belum ada transaksi</p></div></td></tr>`; return; }
+  body.innerHTML = tx.map(t => {
+    const isSF = sfNames.includes(t.cat);
+    return `<tr>
+      <td style="white-space:nowrap">${t.date}</td>
+      <td style="font-weight:500">${t.desc}</td>
+      <td><span class="b ${isSF?'b-sf':'b-gray'}">${isSF?'🌿 ':' '}${t.cat}</span></td>
+      <td><span class="b ${t.flow==='in'?'b-g':'b-r'}">${t.flow==='in'?'IN':'OUT'}</span></td>
+      <td class="${t.flow==='in'?'ai':'ao'}">${fmt(t.amount)}</td>
+      <td><button class="del" onclick="delCF('${t.id}')">🗑</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// BUDGET (actual auto dari cashflow)
+// ═══════════════════════════════════════
+function saveBdg() {
+  const catVal = document.getElementById('bdg_cat_val').value;
+  const catCustom = document.getElementById('bdg_cat_custom').value.trim();
+  const category = catVal || catCustom;
+  const budget = parseFloat(document.getElementById('bd_b').value)||0;
+  if(!category) return alert('Pilih atau ketik kategori!');
+  if(S.budget.find(b=>b.category===category)) return alert('Kategori ini sudah ada!');
+  S.budget.push({id:uid(), category, budget});
+  save(); closeMod('mBdg'); renderBdg();
+  ['bd_b','bdg_cat_custom'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('bdg_cat_val').value='';
+}
+
+function delBdg(id) { S.budget=S.budget.filter(b=>b.id!==id); save(); renderBdg(); }
+
+function renderBdg() {
+  const rows = S.budget.map(b => ({...b, actual: calcBudgetActual(b.category)}));
+  const tb = rows.reduce((s,b)=>s+b.budget,0);
+  const ta = rows.reduce((s,b)=>s+b.actual,0);
+  const ov = rows.filter(b=>b.actual>b.budget).length;
+
+  document.getElementById('bdgStats').innerHTML=`
+    <div class="sc"><div class="sl">Total Budget</div><div class="sv">${fmtS(tb)}</div></div>
+    <div class="sc s-a"><div class="sl">Total Actual</div><div class="sv">${fmtS(ta)}</div><div class="ss">Otomatis dari cashflow</div></div>
+    <div class="sc ${ov===0?'s-g':'s-r'}"><div class="sl">Over Budget</div><div class="sv">${ov} kategori</div></div>
+    <div class="sc ${tb-ta>=0?'s-g':'s-r'}"><div class="sl">Sisa Budget</div><div class="sv">${fmtS(tb-ta)}</div></div>
+  `;
+
+  if(rows.length) mkChart('chartBdg','bar',
+    {labels:rows.map(b=>b.category),datasets:[
+      {label:'Budget',data:rows.map(b=>b.budget),backgroundColor:'#1e5fa815',borderColor:'#1e5fa8',borderWidth:1.5,borderRadius:4},
+      {label:'Actual',data:rows.map(b=>b.actual),backgroundColor:rows.map(b=>b.actual>b.budget?'#b8323288':'#2d7a4f88'),borderColor:rows.map(b=>b.actual>b.budget?'#b83232':'#2d7a4f'),borderWidth:1.5,borderRadius:4}
+    ]},
+    {indexAxis:'y',scales:{x:{ticks:{callback:v=>fmtS(v),font:{size:10}},grid:{color:'#e8e3d820'}},y:{grid:{display:false},ticks:{font:{size:10}}}}}
+  );
+
+  const body = document.getElementById('bdgBody');
+  if(!rows.length) { body.innerHTML=`<tr><td colspan="6"><div class="empty"><div class="ei">🎯</div><p>Belum ada budget</p></div></td></tr>`; return; }
+  body.innerHTML = rows.map(b => {
+    const d=b.budget-b.actual, pct=b.budget>0?Math.min(b.actual/b.budget*100,100):0, ov=b.actual>b.budget;
+    return `<tr>
+      <td><strong>${b.category}</strong></td>
+      <td>${fmt(b.budget)}</td>
+      <td>${fmt(b.actual)} <span style="font-size:10px;color:var(--text3)">auto</span></td>
+      <td class="${d>=0?'ai':'ao'}">${ov?'⚠️ Over':'✓ Under'} ${fmt(Math.abs(d))}</td>
+      <td style="min-width:100px"><div class="pb"><div class="pf ${ov?'pr':'pg'}" style="width:${pct}%"></div></div><div style="font-size:10px;color:var(--text3);margin-top:2px">${pct.toFixed(0)}%</div></td>
+      <td><button class="del" onclick="delBdg('${b.id}')">🗑</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// SINKING FUND (progress auto dari cashflow)
+// ═══════════════════════════════════════
+function saveSF() {
+  const name=document.getElementById('sf_n').value.trim(), tg=parseFloat(document.getElementById('sf_tg').value)||0, cur=parseFloat(document.getElementById('sf_cur').value)||0, mo=parseFloat(document.getElementById('sf_mo').value)||0, dl=document.getElementById('sf_dl').value;
+  if(!name||!tg) return alert('Masukkan nama dan target!');
+  S.sinking.push({id:uid(), name, target:tg, current:cur, monthly:mo, deadline:dl});
+  save(); closeMod('mSF'); renderSF();
+  ['sf_n','sf_tg','sf_cur','sf_mo','sf_dl'].forEach(f=>document.getElementById(f).value='');
+}
+function delSF(id) { S.sinking=S.sinking.filter(s=>s.id!==id); save(); renderSF(); }
+
+function renderSF() {
+  const sfData = S.sinking.map(f => ({...f, ...calcSFProgress(f)}));
+  const tt = S.sinking.reduce((s,f)=>s+f.target,0);
+  const tc = sfData.reduce((s,f)=>s+f.total,0);
+  const done = sfData.filter(f=>f.pct>=100).length;
+
+  document.getElementById('sfStats').innerHTML=`
+    <div class="sc"><div class="sl">Jumlah Fund</div><div class="sv">${S.sinking.length}</div></div>
+    <div class="sc s-g"><div class="sl">Terkumpul</div><div class="sv">${fmtS(tc)}</div><div class="ss">Termasuk dari cashflow</div></div>
+    <div class="sc"><div class="sl">Target Total</div><div class="sv">${fmtS(tt)}</div></div>
+    <div class="sc s-g"><div class="sl">Selesai</div><div class="sv">${done} fund</div></div>
+  `;
+
+  const container = document.getElementById('sfCards');
+  if(!S.sinking.length) { container.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="ei">🏺</div><p>Belum ada sinking fund</p></div>`; return; }
+  container.innerHTML = sfData.map(f => {
+    const rem = f.target - f.total;
+    const d = daysUntil(f.deadline);
+    const done = f.pct >= 100;
+    return `<div class="sfc">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div><div style="font-weight:600;font-size:13px">${f.name}</div><div style="font-size:11px;color:var(--text3)">Target ${fmt(f.target)}</div></div>
+        <div style="display:flex;gap:4px;align-items:center">${done?'<span class="b b-g">✓ Lunas</span>':''}<button class="del" onclick="delSF('${f.id}')">🗑</button></div>
+      </div>
+      <div class="pb" style="margin-bottom:5px"><div class="pf ${done?'pg':f.pct>70?'pa':'pb2'}" style="width:${f.pct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:8px">
+        <span>${fmt(f.total)} terkumpul</span><span style="font-weight:700">${f.pct.toFixed(0)}%</span>
+      </div>
+      ${f.fromCF>0?`<div style="font-size:11px;color:#2d6b20;background:#f0fae8;padding:4px 8px;border-radius:6px;margin-bottom:6px">🌿 +${fmt(f.fromCF)} dari cashflow</div>`:''}
+      <div style="font-size:11px;color:var(--text3)">${f.deadline?`📅 ${new Date(f.deadline).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}${d!==null?' ('+d+' hari lagi)':''}`:''}</div>
+      ${!done?`<div style="font-size:11px;color:var(--text2);margin-top:4px">Kurang ${fmt(rem)} · Nabung ${fmt(f.monthly)}/bln</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// BABY
+// ═══════════════════════════════════════
+function saveBaby() {
+  const c=document.getElementById('by_c').value, n=document.getElementById('by_n').value.trim(), e=parseFloat(document.getElementById('by_e').value)||0, a=parseFloat(document.getElementById('by_a').value)||0;
+  if(!n) return alert('Masukkan nama item!');
+  S.baby.push({id:uid(), category:c, item:n, est:e, actual:a});
+  save(); closeMod('mBaby'); renderBaby();
+  ['by_n','by_e','by_a'].forEach(f=>document.getElementById(f).value='');
+}
+function delBaby(id) { S.baby=S.baby.filter(b=>b.id!==id); save(); renderBaby(); }
+
+function renderBaby() {
+  const te=S.baby.reduce((s,b)=>s+b.est,0), ta=S.baby.reduce((s,b)=>s+b.actual,0);
+  document.getElementById('babyStats').innerHTML=`
+    <div class="sc"><div class="sl">Total Item</div><div class="sv">${S.baby.length}</div></div>
+    <div class="sc"><div class="sl">Estimasi Total</div><div class="sv">${fmtS(te)}</div></div>
+    <div class="sc s-a"><div class="sl">Sudah Keluar</div><div class="sv">${fmtS(ta)}</div></div>
+    <div class="sc ${te-ta>=0?'s-g':'s-r'}"><div class="sl">Sisa Estimasi</div><div class="sv">${fmtS(te-ta)}</div></div>
+  `;
+  const cats=[...new Set(S.baby.map(b=>b.category))];
+  if(cats.length) mkChart('chartBaby','bar',
+    {labels:cats,datasets:[
+      {label:'Estimasi',data:cats.map(c=>S.baby.filter(b=>b.category===c).reduce((s,b)=>s+b.est,0)),backgroundColor:'#1e5fa815',borderColor:'#1e5fa8',borderWidth:1.5,borderRadius:3},
+      {label:'Actual',data:cats.map(c=>S.baby.filter(b=>b.category===c).reduce((s,b)=>s+b.actual,0)),backgroundColor:'#c8571b88',borderColor:'#c8571b',borderWidth:1.5,borderRadius:3}
+    ]},
+    {scales:{x:{ticks:{font:{size:10}}},y:{ticks:{callback:v=>fmtS(v),font:{size:10}}}}}
+  );
+  const catC={'Checkup & USG':'b-b','Vitamin & Obat':'b-g','Persalinan':'b-acc','Perlengkapan Bayi':'b-p','ASI / Susu Formula':'b-t','Vaksin':'b-gold','Lainnya':'b-gray'};
+  const body=document.getElementById('babyBody');
+  if(!S.baby.length) { body.innerHTML=`<tr><td colspan="6"><div class="empty"><div class="ei">🍼</div><p>Mulai rencanakan biaya si kecil!</p></div></td></tr>`; return; }
+  body.innerHTML=S.baby.map(b=>{ const d=b.est-b.actual; return `<tr><td><span class="b ${catC[b.category]||'b-gray'}">${b.category}</span></td><td><strong>${b.item}</strong></td><td>${fmt(b.est)}</td><td>${b.actual>0?fmt(b.actual):'<span style="color:var(--text3)">—</span>'}</td><td class="${d>=0?'ai':'ao'}">${b.actual>0?`${d>=0?'-':'+'}${fmt(Math.abs(d))}`:'—'}</td><td><button class="del" onclick="delBaby('${b.id}')">🗑</button></td></tr>`; }).join('');
+}
+
+// ═══════════════════════════════════════
+// INSURANCE
+// ═══════════════════════════════════════
+function saveIns() {
+  const n=document.getElementById('in_n').value.trim(), t=document.getElementById('in_t').value, pv=document.getElementById('in_pv').value.trim(), pr=parseFloat(document.getElementById('in_pr').value)||0, cv=document.getElementById('in_cv').value.trim(), due=document.getElementById('in_due').value;
+  if(!n) return alert('Masukkan nama polis!');
+  S.insurance.push({id:uid(), name:n, type:t, provider:pv, premi:pr, coverage:cv, due});
+  save(); closeMod('mIns'); renderIns();
+  ['in_n','in_pv','in_pr','in_cv'].forEach(f=>document.getElementById(f).value='');
+}
+function delIns(id) { S.insurance=S.insurance.filter(i=>i.id!==id); save(); renderIns(); }
+
+function renderIns() {
+  const tp=S.insurance.reduce((s,i)=>s+i.premi,0);
+  document.getElementById('insStats').innerHTML=`
+    <div class="sc"><div class="sl">Jumlah Polis</div><div class="sv">${S.insurance.length}</div></div>
+    <div class="sc s-r"><div class="sl">Total Premi/Bln</div><div class="sv">${fmtS(tp)}</div></div>
+    <div class="sc s-a"><div class="sl">Total Premi/Thn</div><div class="sv">${fmtS(tp*12)}</div></div>
+  `;
+  renderAlerts('insAlerts');
+  const tC={Kesehatan:'b-g',Jiwa:'b-b',Kendaraan:'b-acc',Properti:'b-p',Pendidikan:'b-gold'};
+  const body=document.getElementById('insBody');
+  if(!S.insurance.length) { body.innerHTML=`<tr><td colspan="7"><div class="empty"><div class="ei">🛡️</div><p>Belum ada asuransi</p></div></td></tr>`; return; }
+  body.innerHTML=S.insurance.map(i=>{ const d=daysUntil(i.due); return `<tr><td><strong>${i.name}</strong></td><td><span class="b ${tC[i.type]||'b-gray'}">${i.type}</span></td><td>${i.provider||'—'}</td><td style="color:var(--red);font-weight:600">${fmt(i.premi)}</td><td style="font-size:11px">${i.coverage||'—'}</td><td style="white-space:nowrap">${i.due?`<span ${d!==null&&d<=30?'style="color:var(--red);font-weight:600"':''}>${new Date(i.due).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}</span>`:'—'}</td><td><button class="del" onclick="delIns('${i.id}')">🗑</button></td></tr>`; }).join('');
+}
+
+// ═══════════════════════════════════════
+// TAX
+// ═══════════════════════════════════════
+function saveTax() {
+  const t=document.getElementById('tx_t').value, d=document.getElementById('tx_d').value.trim(), a=parseFloat(document.getElementById('tx_a').value)||0, due=document.getElementById('tx_due').value, s=document.getElementById('tx_s').value;
+  S.tax.push({id:uid(), type:t, desc:d, amount:a, due, status:s});
+  save(); closeMod('mTax'); renderTax();
+  ['tx_d','tx_a'].forEach(f=>document.getElementById(f).value='');
+}
+function delTax(id) { S.tax=S.tax.filter(t=>t.id!==id); save(); renderTax(); }
+
+function renderTax() {
+  const tot=S.tax.reduce((s,t)=>s+t.amount,0), paid=S.tax.filter(t=>t.status==='paid').reduce((s,t)=>s+t.amount,0);
+  document.getElementById('taxStats').innerHTML=`
+    <div class="sc"><div class="sl">Total Pajak</div><div class="sv">${fmtS(tot)}</div></div>
+    <div class="sc s-g"><div class="sl">Sudah Bayar</div><div class="sv">${fmtS(paid)}</div></div>
+    <div class="sc s-r"><div class="sl">Belum Bayar</div><div class="sv">${fmtS(tot-paid)}</div></div>
+  `;
+  renderAlerts('taxAlerts');
+  const body=document.getElementById('taxBody');
+  if(!S.tax.length) { body.innerHTML=`<tr><td colspan="6"><div class="empty"><div class="ei">📋</div><p>Belum ada data pajak</p></div></td></tr>`; return; }
+  body.innerHTML=S.tax.map(t=>{ const d=daysUntil(t.due); return `<tr><td><span class="b b-gold">${t.type}</span></td><td>${t.desc||'—'}</td><td style="font-weight:600">${fmt(t.amount)}</td><td style="white-space:nowrap">${t.due?`<span ${d!==null&&d<=30&&t.status!=='paid'?'style="color:var(--red);font-weight:600"':''}>${new Date(t.due).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}</span>`:'—'}</td><td><span class="b ${t.status==='paid'?'b-g':'b-r'}">${t.status==='paid'?'✓ Lunas':'⏳ Belum'}</span></td><td><button class="del" onclick="delTax('${t.id}')">🗑</button></td></tr>`; }).join('');
+}
+
+// ═══════════════════════════════════════
+// WISHLIST
+// ═══════════════════════════════════════
+function saveWish() {
+  const n=document.getElementById('wh_n').value.trim(), p=parseFloat(document.getElementById('wh_p').value)||0, pr=document.getElementById('wh_pr').value, w=document.getElementById('wh_30').value, d=document.getElementById('wh_dec').value;
+  if(!n) return alert('Masukkan nama barang!');
+  S.wishlist.push({id:uid(), name:n, price:p, priority:pr, wait30:w, decision:d});
+  save(); closeMod('mWish'); renderWish();
+  ['wh_n','wh_p'].forEach(f=>document.getElementById(f).value='');
+}
+function delWish(id) { S.wishlist=S.wishlist.filter(w=>w.id!==id); save(); renderWish(); }
+
+function renderWish() {
+  const tot=S.wishlist.reduce((s,w)=>s+w.price,0), toBuy=S.wishlist.filter(w=>w.decision==='buy').reduce((s,w)=>s+w.price,0);
+  document.getElementById('wishStats').innerHTML=`
+    <div class="sc"><div class="sl">Total Item</div><div class="sv">${S.wishlist.length}</div></div>
+    <div class="sc s-a"><div class="sl">Nilai Wishlist</div><div class="sv">${fmtS(tot)}</div></div>
+    <div class="sc s-g"><div class="sl">Jadi Beli</div><div class="sv">${fmtS(toBuy)}</div></div>
+    <div class="sc"><div class="sl">Pending</div><div class="sv">${S.wishlist.filter(w=>w.decision==='pending').length} item</div></div>
+  `;
+  const dI={buy:'✅',cancel:'❌',pending:'⏳'}, dB={buy:'b-g',cancel:'b-r',pending:'b-gold'};
+  const body=document.getElementById('wishBody');
+  if(!S.wishlist.length) { body.innerHTML=`<tr><td colspan="6"><div class="empty"><div class="ei">✨</div><p>Kontrol impuls dimulai dari sini!</p></div></td></tr>`; return; }
+  body.innerHTML=S.wishlist.map(w=>`<tr style="border-left:3px solid ${w.priority==='high'?'var(--accent)':'var(--border2)'}"><td><strong>${w.name}</strong></td><td style="font-weight:600">${fmt(w.price)}</td><td><span class="b ${w.priority==='high'?'b-r':'b-gold'}">${w.priority==='high'?'🔴 High':'🟡 Low'}</span></td><td><span class="b ${w.wait30==='yes'?'b-b':'b-gray'}">${w.wait30==='yes'?'Ya':'Tidak'}</span></td><td><span class="b ${dB[w.decision]}">${dI[w.decision]} ${w.decision==='buy'?'Beli':w.decision==='cancel'?'Batal':'Pending'}</span></td><td><button class="del" onclick="delWish('${w.id}')">🗑</button></td></tr>`).join('');
+}
+
+// ═══════════════════════════════════════
+// CSV IMPORT
+// ═══════════════════════════════════════
+function openImportCSV() { document.getElementById('csvFile').value=''; document.getElementById('csvPreview').textContent=''; openMod('mImport'); }
+function previewCSV() { const f=document.getElementById('csvFile').files[0]; if(!f) return; const r=new FileReader(); r.onload=e=>{ document.getElementById('csvPreview').textContent=e.target.result.slice(0,400); }; r.readAsText(f); }
+function doImportCSV() {
+  const file=document.getElementById('csvFile').files[0]; if(!file) return alert('Pilih file CSV dulu!');
+  const r=new FileReader();
+  r.onload=e=>{
+    const lines=e.target.result.trim().split('\n').filter(l=>l.trim()); let n=0;
+    lines.forEach((line,i)=>{ if(i===0&&line.toLowerCase().includes('tanggal')) return; const cols=line.split(',').map(c=>c.trim().replace(/^"|"$/g,'')); const [date,desc,flow,cat,amount]=cols; if(!date||!amount) return; S.cashflow.push({id:uid(),date,desc:desc||'',flow:flow||'out',cat:cat||'Lainnya',amount:parseFloat(amount)||0}); n++; });
+    save(); closeMod('mImport'); alert(`✅ Berhasil import ${n} transaksi!`); renderCF();
+  };
+  r.readAsText(file);
+}
+
+// ═══════════════════════════════════════
+// JSON EXPORT / IMPORT / RESET
+// ═══════════════════════════════════════
+function exportJSON() { const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='dompet-keluarga-'+today()+'.json'; a.click(); }
+function importJSON() { document.getElementById('jsonIn').click(); }
+function doImportJSON(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=ev=>{ try{ S=JSON.parse(ev.target.result); save(); alert('✅ Data berhasil diimport!'); renderDash(); }catch(err){ alert('File tidak valid!'); } }; r.readAsText(f); }
+function resetData() { if(!confirm('Hapus semua data dan mulai dari nol?')) return; localStorage.removeItem('dk3'); S={cashflow:[],budget:[],sinking:[],baby:[],insurance:[],tax:[],wishlist:[]}; save(); renderDash(); alert('Data berhasil direset!'); }
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+buildNav();
+buildPeriodSel();
+goTo('dashboard');
+</script>
+</body>
+</html>
